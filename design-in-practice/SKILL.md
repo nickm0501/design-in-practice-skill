@@ -47,11 +47,12 @@ Ask for explicit user confirmation before:
 
 - creating or running a POC, experiment, benchmark, or disposable implementation;
 - creating an RFC;
-- opening a local browser review session with Lavish or another review tool;
-- publishing, sharing, uploading, or externally exposing any artifact;
+- publishing, sharing, uploading, or externally exposing any artifact (this includes `lavish-axi share`, which posts to a third-party host);
 - starting production implementation.
 
 If permission is not granted, continue with reasoning, diagrams, matrices, or artifact drafts that do not require the gated action.
+
+Opening a local Lavish review session is *not* gated — it is the default way this skill presents review deliverables (see below). It is a local browser surface, not external exposure.
 
 ## Artifact Locations
 
@@ -72,6 +73,19 @@ Copy templates from `assets/` selectively:
 - `rfc-template.md`
 
 Markdown is authoritative. HTML is disposable and may be regenerated.
+
+## Presenting Review Deliverables
+
+Whenever a phase produces a document for the user to *review* — a design doc, decision matrix, RFC draft, experiment plan, use-cases doc, or any plan-shaped markdown — present it as a rich Lavish HTML page rather than dumping the markdown into chat.
+
+1. Always write the authoritative markdown first. It is the source of truth and must exist whether or not Lavish runs.
+2. Render that markdown as a self-contained HTML artifact (use the matrix template in `assets/` for matrices; otherwise generate the page) and open it with `npx -y lavish-axi <html-file>`.
+3. Poll for annotations with `npx -y lavish-axi poll <html-file>`, apply feedback to the markdown first, then regenerate the HTML.
+4. End the session with `npx -y lavish-axi end <html-file>` when review is done.
+
+Lavish runs via `npx` with no global install, so do not gate on `command -v lavish-axi`. If `npx -y lavish-axi` is unavailable or fails (offline, npm error, sandbox restriction), fall back gracefully: keep the authoritative markdown, note that the rich page could not be rendered, and present the content in chat. The markdown deliverable is never blocked on Lavish.
+
+See [references/artifacts.md](references/artifacts.md) for the detailed Lavish workflow and the accessibility rules for matrix HTML.
 
 ## Common Mistakes
 

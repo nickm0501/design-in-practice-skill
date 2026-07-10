@@ -107,7 +107,7 @@ The ADR should reference the RFC or design artifacts instead of duplicating anal
 
 ## HTML Review Artifacts
 
-Markdown is authoritative. HTML is generated and disposable.
+Markdown is authoritative. HTML is generated and disposable. Any deliverable the user is meant to *review* is presented as a rich Lavish HTML page by default (see below); the markdown is written first and is what feedback is applied to.
 
 For matrix HTML:
 
@@ -119,22 +119,19 @@ For matrix HTML:
 
 Use `assets/matrix-template.html` as a starting point.
 
-## Optional Lavish Use
+## Rendering Review Artifacts with Lavish
 
-Detect `lavish-axi` with the active shell's normal executable lookup:
+Lavish is the default presentation surface for review deliverables — design docs, matrices, RFC drafts, experiment plans, use-cases docs, and plan-shaped markdown. It runs via `npx` with **no global install**, so there is no detection step: just invoke it. Do not use `command -v lavish-axi` to decide whether to render.
 
-- POSIX shells: `command -v lavish-axi`
-- PowerShell: `Get-Command lavish-axi`
-- Windows command shell: `where lavish-axi`
+Workflow:
 
-If `lavish-axi` is available:
+1. Write the authoritative markdown first — it must exist regardless of whether Lavish runs.
+2. Generate a self-contained HTML artifact from that markdown (default location `.lavish/<name>.html`). Use `assets/matrix-template.html` for matrices; otherwise build the page, consulting Lavish playbooks (`npx -y lavish-axi playbook <plan|comparison|table|diagram|code>`) for structure.
+3. Open the review session: `npx -y lavish-axi <html-file>`.
+4. Long-poll for annotations, queued prompts, and layout warnings: `npx -y lavish-axi poll <html-file>`. Leave it running; never kill it.
+5. Apply feedback to the canonical markdown first, then regenerate the HTML.
+6. End the session when review is done: `npx -y lavish-axi end <html-file>`.
 
-1. Read applicable Lavish guidance or playbooks if accessible locally.
-2. Generate the HTML artifact using that guidance.
-3. Ask before opening a local browser review session.
-4. Apply feedback to canonical Markdown first.
-5. Regenerate HTML after Markdown changes.
+**Graceful fallback.** If `npx -y lavish-axi` is unavailable or fails (offline, npm/registry error, sandboxed environment), do not block the deliverable: keep the authoritative markdown, tell the user the rich page could not be rendered, and present the content directly. The markdown is never gated on Lavish succeeding.
 
-If unavailable or failing, fall back to agent-generated HTML from the bundled template.
-
-Do not install Lavish, fetch a package-manager launcher, publish, share, or upload artifacts without explicit permission.
+Do not publish, share, or upload artifacts (including `lavish-axi share`, which posts to the third-party host ht-ml.app) without explicit permission.
